@@ -1,0 +1,217 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local defaultHeadshot = "rbxassetid://10794585105"
+
+-- GUI Setup
+local gui = Instance.new("ScreenGui")
+gui.Name = "FreezeTradeUI"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.Parent = playerGui
+
+-- Main Frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 300, 0, 190)
+frame.Position = UDim2.new(0.35, 0, 0.25, 0)
+frame.BackgroundColor3 = Color3.fromRGB(10, 30, 60)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+-- Animated Glow Outline
+local outline = Instance.new("UIStroke")
+outline.Color = Color3.fromRGB(255, 255, 255)
+outline.Thickness = 2
+outline.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+outline.Parent = frame
+
+local uiGradient = Instance.new("UIGradient")
+uiGradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255,255,255)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(0,255,255))
+}
+uiGradient.Rotation = 0
+uiGradient.Parent = outline
+
+-- Animate the Glow Rotation
+task.spawn(function()
+	while true do
+		for i = 0, 360, 1 do
+			uiGradient.Rotation = i
+			task.wait(0.01)
+		end
+	end
+end)
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -40, 0, 30)
+title.Position = UDim2.new(0, 10, 0, 0)
+title.Text = "Trade Freeze"
+title.Font = Enum.Font.GothamBold
+title.TextColor3 = Color3.new(1, 1, 1)
+title.BackgroundTransparency = 1
+title.TextScaled = true
+title.Parent = frame
+
+-- Close Button
+local close = Instance.new("TextButton")
+close.Size = UDim2.new(0, 30, 0, 30)
+close.Position = UDim2.new(1, -30, 0, 0)
+close.Text = "X"
+close.Font = Enum.Font.GothamBold
+close.TextColor3 = Color3.fromRGB(255, 100, 100)
+close.BackgroundTransparency = 1
+close.Parent = frame
+
+close.MouseButton1Click:Connect(function()
+	gui.Enabled = false
+end)
+
+-- Hover Effect for Close
+close.MouseEnter:Connect(function()
+	TweenService:Create(close, TweenInfo.new(0.2), {TextColor3 = Color3.fromRGB(255, 0, 0)}):Play()
+end)
+close.MouseLeave:Connect(function()
+	TweenService:Create(close, TweenInfo.new(0.2), {TextColor3 = Color3.fromRGB(255, 100, 100)}):Play()
+end)
+
+-- Hide Button
+local hide = Instance.new("TextButton")
+hide.Size = UDim2.new(0, 30, 0, 30)
+hide.Position = UDim2.new(1, -60, 0, 0)
+hide.Text = "_"
+hide.Font = Enum.Font.GothamBold
+hide.TextColor3 = Color3.fromRGB(255, 255, 150)
+hide.BackgroundTransparency = 1
+hide.Parent = frame
+
+-- Hover Effect for Hide
+hide.MouseEnter:Connect(function()
+	TweenService:Create(hide, TweenInfo.new(0.2), {TextColor3 = Color3.fromRGB(255, 255, 90)}):Play()
+end)
+hide.MouseLeave:Connect(function()
+	TweenService:Create(hide, TweenInfo.new(0.2), {TextColor3 = Color3.fromRGB(255, 255, 150)}):Play()
+end)
+
+-- Minimized Tab
+local minimized = Instance.new("TextButton")
+minimized.Size = UDim2.new(0, 100, 0, 30)
+minimized.Position = UDim2.new(1, -110, 1, -60)
+minimized.Text = "Show Freeze GUI"
+minimized.Font = Enum.Font.GothamBold
+minimized.TextColor3 = Color3.new(1, 1, 1)
+minimized.BackgroundColor3 = Color3.fromRGB(10, 30, 60)
+minimized.Visible = false
+minimized.Parent = gui
+
+-- Hover for minimized tab
+minimized.MouseEnter:Connect(function()
+	TweenService:Create(minimized, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(30, 60, 90)}):Play()
+end)
+minimized.MouseLeave:Connect(function()
+	TweenService:Create(minimized, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(10, 30, 60)}):Play()
+end)
+
+-- Toggle Visibility
+hide.MouseButton1Click:Connect(function()
+	frame.Visible = false
+	minimized.Visible = true
+end)
+
+minimized.MouseButton1Click:Connect(function()
+	frame.Visible = true
+	minimized.Visible = false
+end)
+
+-- Avatar Image
+local avatar = Instance.new("ImageLabel")
+avatar.Size = UDim2.new(0, 80, 0, 80)
+avatar.Position = UDim2.new(0.5, -40, 0.15, 0)
+avatar.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+avatar.Image = defaultHeadshot
+avatar.Parent = frame
+
+-- Username Input
+local usernameBox = Instance.new("TextBox")
+usernameBox.Size = UDim2.new(0.8, 0, 0, 30)
+usernameBox.Position = UDim2.new(0.1, 0, 0.55, 0)
+usernameBox.PlaceholderText = "Enter username of victim"
+usernameBox.Text = ""
+usernameBox.Font = Enum.Font.Gotham
+usernameBox.TextColor3 = Color3.new(1,1,1)
+usernameBox.BackgroundColor3 = Color3.fromRGB(30, 60, 90)
+usernameBox.Parent = frame
+
+usernameBox.FocusLost:Connect(function()
+	local name = usernameBox.Text
+	if name == "" then
+		avatar.Image = defaultHeadshot
+		return
+	end
+
+	local success, userId = pcall(function()
+		return Players:GetUserIdFromNameAsync(name)
+	end)
+
+	if success then
+		avatar.Image = "https://www.roblox.com/headshot-thumbnail/image?userId="..userId.."&width=420&height=420&format=png"
+	else
+		avatar.Image = defaultHeadshot
+	end
+end)
+
+-- Freeze Button
+local freezeBtn = Instance.new("TextButton")
+freezeBtn.Size = UDim2.new(0.8, 0, 0, 30)
+freezeBtn.Position = UDim2.new(0.1, 0, 0.7, 0)
+freezeBtn.Text = "Freeze Trade"
+freezeBtn.Font = Enum.Font.GothamBold
+freezeBtn.TextColor3 = Color3.new(1, 1, 1)
+freezeBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+freezeBtn.Parent = frame
+
+-- Hover for Freeze Button
+freezeBtn.MouseEnter:Connect(function()
+	TweenService:Create(freezeBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(0, 200, 0)}):Play()
+end)
+freezeBtn.MouseLeave:Connect(function()
+	TweenService:Create(freezeBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(0, 170, 0)}):Play()
+end)
+
+-- Loading Bar
+local barBackground = Instance.new("Frame")
+barBackground.Size = UDim2.new(0.8, 0, 0, 12)
+barBackground.Position = UDim2.new(0.1, 0, 0.81, 0)
+barBackground.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+barBackground.Parent = frame
+
+local barFill = Instance.new("Frame")
+barFill.Size = UDim2.new(0, 0, 1, 0)
+barFill.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+barFill.Parent = barBackground
+
+-- Simulated Lock
+local isLocked = false
+
+freezeBtn.MouseButton1Click:Connect(function()
+	if isLocked then return end
+	isLocked = true
+	barFill.Size = UDim2.new(0, 0, 1, 0)
+
+	local start = tick()
+	local duration = 2
+	while tick() - start < duration do
+		local progress = (tick() - start) / duration
+		barFill.Size = UDim2.new(progress, 0, 1, 0)
+		task.wait(0.01)
+	end
+	barFill.Size = UDim2.new(1, 0, 1, 0)
+	task.wait(0.5)
+	isLocked = false
+end)
